@@ -30,6 +30,7 @@ Generator::~Generator() {
 }
 
 void Generator::initialize() {
+    //No se si faltara algo 
     transmissionStats.setName("TotalTransmissions");
     // create the send packet
     sendMsgEvent = new cMessage("sendEvent");
@@ -43,7 +44,9 @@ void Generator::finish() {
 void Generator::handleMessage(cMessage *msg) {
 
     // create new packet
-    cMessage *pkt = new cMessage("packet");
+    cPacket *pkt;
+    pkt = new cPacket("packet");
+    pkt -> setByteLength(par("packetByteSize"));
     // send to the output
     send(pkt, "out");
 
