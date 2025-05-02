@@ -72,16 +72,16 @@ network Network
 {
     @display("bgl=2");
     submodules:
-        gen: Generator {
+        nodeTx: NodeTx {
             @display("p=30,30");
         }
         queue: Queue {
             @display("p=130,30");
         }
-        sink: Sink {
+        nodeRx: NodeRx {
             @display("p=230,30");
         }
     connections:
-        gen.out --> queue.in;
-        queue.out --> sink.in;
+        nodeTx.out --> { datarate = 1Mbps; delay = 100us;} --> queue.in;
+        queue.out --> { datarate = 0.5Mbps; delay = 100us;} --> nodeRx.in;
 }
