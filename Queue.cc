@@ -11,6 +11,8 @@ private:
     cQueue buffer;
     cMessage *endServiceEvent;
     simtime_t serviceTime;
+    cOutVector bufferSizeVector;
+    cOutVector packetDropVector;
 public:
     Queue();
     virtual ~Queue();
@@ -33,6 +35,8 @@ Queue::~Queue() {
 void Queue::initialize() {
     buffer.setName("buffer");
     endServiceEvent = new cMessage("endService");
+    bufferSizeVector.setName("BufferSize");
+    packetDropVector.setName("DroppedPackets");
 }
 
 void Queue::finish() {
@@ -48,19 +52,28 @@ void Queue::handleMessage(cMessage *msg) {
             cMessage *pkt = (cMessage*) buffer.pop();
             // send packet
             send(pkt, "out");
-            // start new service
-            serviceTime = par("serviceTime");
+            serviceTime = pkt->getDuration();
             scheduleAt(simTime() + serviceTime, endServiceEvent);
         }
-    } else { // if msg is a data packet
+    }
+    //chequea el limite del buffer
+    else if (buffer.getLength() >= par("bufferSize").longValue){
+        //drop the package
+        delete msg; 
+        this-> bubble("package dropped");
+        packageDropVector.record(1);
+
+    }else { // if msg is a data packet
         // enqueue the packet
         buffer.insert(msg);
+        bufferSizeVector.record(buffer.getLength());
         // if the server is idle
         if (!endServiceEvent->isScheduled()) {
             // start the service
             scheduleAt(simTime(), endServiceEvent);
         }
     }
+    
 }
 
 #endif /* QUEUE */
