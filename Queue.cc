@@ -49,7 +49,7 @@ void Queue::handleMessage(cMessage *msg) {
         // if packet in buffer, send next one
         if (!buffer.isEmpty()) {
             // dequeue packet
-            cMessage *pkt = (cMessage*) buffer.pop();
+            cPacket *pkt = (cPacket*) buffer.pop();
             // send packet
             send(pkt, "out");
             serviceTime = pkt->getDuration();
@@ -57,11 +57,11 @@ void Queue::handleMessage(cMessage *msg) {
         }
     }
     //chequea el limite del buffer
-    else if (buffer.getLength() >= par("bufferSize").longValue){
+    else if (buffer.getLength() >= par("bufferSize").doubleValue()){
         //drop the package
         delete msg; 
         this-> bubble("package dropped");
-        packageDropVector.record(1);
+        packetDropVector.record(1);
 
     }else { // if msg is a data packet
         // enqueue the packet
