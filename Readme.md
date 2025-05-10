@@ -60,7 +60,9 @@ En coincidencia con el grafico anterior se observa que a partir de que se llena 
 ![RxDelay](/Graficos/Case1/GenerationInterval0.1/NodeRxSinkDelay.svg)
 Con respecto a la demora se observa que incrementa con una tendencia lineal hasta el segundo 83 aproximadamente, en coincidencia con los graficos anteriores a medida que el bufer del receptor se va llenando cada nuevo paquete tiene que esperar mas tiempo para ser procesado. Aproximadamente a los 42 segundos se llena el bufer del receptor, por lo que a partir de ese momento la demora estará dada por lo que demoren los paquetes que llegaron a entrar al bufer, esta demora va en incremento hasta el segundo 83 aproximadamente, lo cual marca el máximo tiempo que puede esperar un paquete en nuestra red (más de 40 seg.), notar que como al receptor le llegan paquetes al doble de la velocidad a la que los desencola, el tiempo en que la demora alcanza su tope es relativamente el doble de lo que demora el bufer del receptor en llenarse.
 
+
 ![GestionPaquete](/Graficos/Case1/GenerationInterval0.1/GestionDePaquetes.png)
+
 Se observa que no hay congestion en la red, ya que hay 11 paquetes en viaje solamente, se puede ver que el problema se halla en el receptor, su buffer se muestra lleno al finalizar la simulacion dando a entender que los paquetes fueron dropeados aquí y no antes.
 
 #### GenerationInterval = exponential(1)
@@ -100,6 +102,7 @@ Como el bufer del receptor desencola mas rápido de lo que le llegan los paquete
 Con respecto a la demora se observa que incrementa con una tendencia lineal hasta el segundo 83 aproximadamente(al igual que en el caso 1), pero en este caso no es porque el bufer del receptor se va llenando con cada nuevo paquete sino porque tardan en llegarle los paquetes desde la red. Aproximadamente a los 42 segundos se llena el bufer de la red, por lo que a partir de ese momento la demora estará dada por lo que demoren los paquetes que llegaron a entrar al bufer. Es el mismo fenomeno pero en vez de saturarse el buffer del receptor lo que se congestiona es la red.
 
 ![GestionPaquete](/Graficos/Case2/GenerationInterval0.1/GestionDePaquetes.png)
+
 La gran diferencia con el caso 1 se puede observar en que el bufer del receptor termina en 1 mientras que los paquetes en viaje aumentaron considerablemente, lo que indica que probablemente que hay congestion en la red y que esta sea la razón de los paquetes dropeados.
 
 #### GenerationInterval = exponential(1)
