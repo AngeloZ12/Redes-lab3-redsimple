@@ -29,7 +29,7 @@ simple Sink
 simple TransportTx
 {
     parameters:
-        volatile double BufferSize; 
+        volatile double bufferSize; 
         @display("i=block/queue;q=buffer");
     gates:
         input toApp;
@@ -39,7 +39,7 @@ simple TransportTx
 simple TransportRx
 {
     parameters:
-        volatile double BufferSize;
+        volatile double bufferSize;
         @display("i=block/queue;q=buffer");
     gates:
         output toApp;
