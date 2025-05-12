@@ -10,6 +10,8 @@ class Sink : public cSimpleModule {
 private:
     cStdDev delayStats;
     cOutVector delayVector;
+    cOutVector receivedPacketsVector;
+    int packetsreceived;
 public:
     Sink();
     virtual ~Sink();
@@ -31,6 +33,9 @@ void Sink::initialize(){
     // stats and vector names
     delayStats.setName("TotalDelay");
     delayVector.setName("Delay");
+    packetsreceived = 0;
+    receivedPacketsVector.setName("Received Packets");
+
 }
 
 void Sink::finish(){
@@ -45,6 +50,8 @@ void Sink::handleMessage(cMessage * msg) {
     // update stats
     delayStats.collect(delay);
     delayVector.record(delay);
+    packetsreceived++;
+    receivedPacketsVector.record(packetsreceived);
     // delete msg
     delete(msg);
 }
