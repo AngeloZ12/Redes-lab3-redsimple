@@ -3,7 +3,13 @@
 ## Indice
 - [Introduccion](#introduccion)
 - [Tarea Analisis](#tarea-analisis)
-- [Tarea desarrollo](#tarea-desarrollo)
+   - [Caso 1.1](#caso-1.1)
+   - [Caso 2](#caso-1.2)
+   - [Conclusion](#conclusion-parte-1)
+- [Tarea Diseño](#tarea-diseño)
+   - [Caso 1](#caso-2.1)
+   - [Caso 2](#caso-2.2)
+   - [Conclusion](#conclusion-parte-2)
 - [Conclusion Final](#conclusion-final)
 
 
@@ -36,7 +42,8 @@ Realizaremos este analisis utilizando diversas graficas con los resultados de es
 **Network.nodeRx.queue.bufferSize** = 200
 
 
-### Caso 1: NodeTx 2 veces más rápido que NodeRx:
+### Caso 1.1: 
+NodeTx 2 veces más rápido que NodeRx
 
 ○ NodeTx a Queue: datarate = 1 Mbps y delay = 100 us
 
@@ -78,7 +85,8 @@ Como en este caso el generation interval es mayor que lo que demora la cola, el 
 ![RxDelay](/Graficos/Case1/GenerationInterval1/NodeRxSinkDelay.svg)
 En este caso la demora se mantiene la mayor parte del tiempo en 0.4 aproximadamente. Notar que la máxima demora se corresponde al momento en el que el búfer del emisor estuvo con tamaño 2.
 
-### Caso 2: Network lenta:
+### Caso 2: 
+Network lenta
 ○ NodeTx a Queue: datarate = 1 Mbps y delay = 100 us
 
 ○ Queue a NodeRx: datarate = 0.5 Mbps y delay = 100 us
@@ -116,3 +124,49 @@ Aquí se observa que modificar el generation interval no modifica funcionamiento
 
 ![RxDelay](/Graficos/Case2/GenerationInterval1/NodeRxSinkDelay.svg)
 No se observan cambios significativos con respecto al caso 1, cuando el generation interval es mayor. El delay se mantiene en 0.4 la mayor parte del tiempo. Cabe aclarar solamente que este retrazo no proviene del receptor sino de la red.
+
+### Conclusion Parte 1:
+Tanto en el caso 1 (Emisor mas rápido que Receptor) como en el caso 2 (Red lenta) hay problemas en la recepcion de paquetes, la diferencia radica en dónde se encuentra el mismo. Si observamos el caso 1, el problema está en el receptor; para el caso 2, éste se encuentra en la red.
+
+Ahora bien, ¿Cómo puede hacer la capa de transporte, que no conoce los detalles de la red, para eludir o al menos disminuir estas demoras?
+
+Cuando estamos frente al problema del caso 1 hablamos de un problema de control de flujo, para evitar esto, el emisor debe adecuar su flujo, es decir la cantidad de paquetes que envía, a la capacidad del receptor.
+
+Cuando tenemos el problema del caso 2, estamos hablando de un problema de control de congestión, para mejorar esta situación, el emisor tiene que acomodar su tasa de envió de paquetes a la situación de la red, enviando cargas grandes cuando esta vaya bien o disminuyendo las cargas con la motivación de descongestionar la red.
+
+## Tarea Diseño
+
+### Introduccion 
+En la parte dos de este laboratorio, la tarea fue implementar un algoritmo de control de flujo y congestion para evitar la perdida de datos por la saturacion de los buffers. En esta parte del laboratorio, nos quedamos con el caso en el que GenerationInterval=exponential(0.1) ya que cuando este valor es 1, los problemas de control de flujo y congestion no son significantes.
+
+### Caso 2.1: 
+NodeTx 2 veces más rápido que NodeRx
+
+![bufferQueue](/Graficos/Parte2/bufferqueueCaso1.svg)
+Al igual que en la primera parte del laboratorio, el tamaño del bufer de la red se mantiene constante debido a que entran y salen paquetes a la misma velocidad (1Mbps), como el buffer nunca se llena no hay droppeo de paquetes en esta sección.
+
+![bufferSizeinNetworkRx](/Graficos/Parte2/ChartBufferRx(caso1).svg)
+A los 40 segundos, aproximadamente, llega al maximo posible, nunca llenando el buffer, oscilando alrededor del 90% de la capacidad total, esto es por el uso del umbral en el algoritmo implementado.
+
+![BufferTx](Graficos/parte2/BufferTxCaso1(bien).svg)
+En el buffer del emisor podemos observar que aproximadamente al segundo 42 comienza a incrementar la cantidad de packetes en cola, esto va en consonancia con el buffer de recepetor que en ese tiempo es cuando le notifica al emisor que esta llegando al límite por lo que el emisor comienza a disminuir la velocidad de envio de paquetes, causa del aumento de su buffer.
+
+### Caso 2.2: 
+
+![queuebuffersize](Graficos/parte2/queueBuffersizecaso2.svg)
+
+Podemos observar en este grafico que en la cola de la red, una vez que el receptor recibe que se perdieron paquetes en la red, se deja de enviar datos a toda velocidad para no perder tantos paquetes... Una vez que se libera la cola se empeiezan a enviar nuevamente paquetes mas rapido hasta que se vuelve a saturar nuevamente.
+
+
+![bufferRx](Graficos/parte2/bufferSizenodeRxcaso2.svg)
+
+Al igual que en la parte 1, en este caso como el cuello de botella se encuentra en la red, el receptor no sufre saturacion. como se puede ver en el grafico que se mantie
+
+![bufferTx](Graficos/parte2/bufferSizenodeTXcaso2.svg)
+
+Por otro lado, el buffer del emisor, podemos encontrar un pico gigantesco en el seg 85 de la ejecucion (momento en el que se satura el buffer de la red). Pues, se disminuye el envio de paquetes a la red y se empiezan a acumular en este buffer
+
+
+
+## Conclusion Laboratorio:
+En este laboratorio analizamos los diferentes estados de una network, con problemas de control de flujo y de congestion (caso 1 y caso 2 respectivamente). Luego implementamos un protocolo de control, uno de los tantos vistos en la parte teorica de esta materia, para los diferentes problemas que presentaban los casos evitando la perdida de datos y brindando confiabilidad.
