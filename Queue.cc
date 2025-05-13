@@ -12,6 +12,7 @@ private:
     cMessage *endServiceEvent;
     simtime_t serviceTime;
     cOutVector bufferSizeVector;
+    int packetsdropped;
     cOutVector packetDropVector;
 public:
     Queue();
@@ -37,12 +38,14 @@ void Queue::initialize() {
     endServiceEvent = new cMessage("endService");
     bufferSizeVector.setName("BufferSize");
     packetDropVector.setName("DroppedPackets");
+    packetsdropped = 0;
 }
 
 void Queue::finish() {
 }
 
 void Queue::handleMessage(cMessage *msg) {
+    bufferSizeVector.record(buffer.getLength());
 
     // if msg is signaling an endServiceEvent
     if (msg == endServiceEvent) {
@@ -61,7 +64,8 @@ void Queue::handleMessage(cMessage *msg) {
         //drop the package
         delete msg; 
         this-> bubble("package dropped");
-        packetDropVector.record(1);
+        packetsdropped++;
+        packetDropVector.record(packetsdropped);
 
     }else { // if msg is a data packet
         // enqueue the packet

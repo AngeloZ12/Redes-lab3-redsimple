@@ -20,7 +20,8 @@ private:
     cOutVector packetDropVector;
 
     int packetsdropped;
-    int umbral; //variable para manejar el contro de congestion
+    int id;
+    double umbral; //variable para manejar el contro de congestion
 
     //funciones encargadas de la comunicacion con el emisor
 
@@ -33,7 +34,7 @@ public:
 
 
 protected:
-    virtual void handlemessage(cMessage *msg);
+    virtual void handleMessage(cMessage *msg);
     virtual void initialize();
     virtual void finish();
 
@@ -60,7 +61,8 @@ void TransportRx:: initialize(){
     bufferSizeVector.setName("BufferSize");
     packetDropVector.setName("PacketsDropped");
     packetsdropped = 0;
-    umbral = par("bufferSize").intValue();
+    id = 0;
+    umbral = par("bufferSize").doubleValue();
 
 
 
@@ -90,7 +92,10 @@ void TransportRx::sendFeedback(){
 }
 
 void TransportRx::enqueuePacket(cMessage *msg){
-    int bufferAppMaxSize = par("bufferSize").intValue();
+    double bufferAppMaxSize = par("bufferSize").doubleValue();
+    umbral = bufferAppMaxSize * 0.97;
+    id = msg->getId();
+
 
     if (bufferApp.getLength() >= bufferAppMaxSize){
 
@@ -116,13 +121,15 @@ void TransportRx::enqueuePacket(cMessage *msg){
         feedbackpkt->setByteLength(20);
         feedbackpkt->setKind(2);
         feedbackpkt->setRemainingBuffer (bufferAppMaxSize - bufferApp.getLength());
-        feedbackpkt->setAck(true);
-        enqueueFeedback(feedbackpkt);
+        feedbackpkt->setIdAck(id);
+
+
         //Le advertimos al emisor que vaya mas despacio
         if(bufferApp.getLength() >= umbral){
             feedbackpkt->setOverUmbral(true);
 
         }
+        enqueueFeedback(feedbackpkt);
 
 
 
@@ -142,7 +149,7 @@ void TransportRx::enqueuePacket(cMessage *msg){
 
 }
 
-void TransportRx::handlemessage(cMessage *msg){
+void TransportRx::handleMessage(cMessage *msg){
     bufferSizeVector.record(bufferApp.getLength());
 
     if(msg->getKind()== 2){

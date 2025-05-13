@@ -64,8 +64,8 @@ module NodeTx
                 @display("p=75, 190");
         }
     connections:
-        gen.out --> transTx.toOut$i;
-        in --> transTx.toApp ;
+        gen.out --> transTx.toApp;
+        in --> transTx.toOut$i ;
         transTx.toOut$o --> out;
 }
 
@@ -89,9 +89,9 @@ module NodeRx
         in --> transRx.toOut$i;
         transRx.toOut$o --> out;
         //case study 1 : 
-        //queue.out --> { datarate = 0.5Mbps ;} --> sink.in;
+        transRx.toApp --> { datarate = 0.5Mbps ;} --> sink.in;
         // case study 2 : 
-        transRx.toApp --> { datarate = 1Mbps;} --> sink.in;
+        //transRx.toApp --> { datarate = 1Mbps;} --> sink.in;
 }
 
 network Network
@@ -114,11 +114,13 @@ network Network
     connections:
         nodeTx.out --> { datarate = 1Mbps; delay = 100us;} --> queue0.in;
         //case study 1;
-        //queue.out --> { datarate = 1Mbps; delay = 100us; } --> nodeRx.in;
+        queue0.out --> { datarate = 1Mbps; delay = 100us; } --> nodeRx.in;
         //case study 2;
-        queue0.out --> { datarate = 0.5Mbps; delay = 100us; } --> nodeRx.in;
+        //queue0.out --> { datarate = 0.5Mbps; delay = 100us; } --> nodeRx.in;
         
         nodeRx.out --> { datarate = 1Mbps; delay = 100us;} --> queue1.in;
-        
-        queue1.out --> { datarate = 0.5Mbps; delay = 100us; } --> nodeTx.in;
+        //caso1
+        queue1.out --> { datarate = 1Mbps; delay = 100us; } --> nodeTx.in;
+        //caso2
+        //queue1.out --> { datarate = 0.5Mbps; delay = 100us; } --> nodeTx.in;
 }

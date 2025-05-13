@@ -3,7 +3,7 @@ packet FeedbackPkt
     bool bufferQueueFull = false;
     bool bufferRxFull = false;
     int remainingBuffer;
-    bool ack = false;
+    int idAck ;
     bool overUmbral=false;
 	
 }
