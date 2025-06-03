@@ -147,7 +147,35 @@ Cuando tenemos el problema del caso 2, estamos hablando de un problema de contro
 ### Introduccion 
 En la parte dos de este laboratorio, la tarea fue implementar un algoritmo de control de flujo y congestion para evitar la perdida de datos por la saturacion de los buffers. En esta parte del laboratorio, nos quedamos con el caso en el que GenerationInterval=exponential(0.1) ya que cuando este valor es 1, los problemas de control de flujo y congestion no son significantes.
 
-### Nuestro Algoritmo
+| _Implementacion del Algoritmo_  | |
+| ------------ | ------------- |
+|![FeedbackPkt](/Graficos/parte2/FeedbackPkt.png)|Para la implementacion de nuestro algoritmo; primero debimos implementar una queue alternativa "queue1" por donde el receptor es capaz de comunicarse con el emisor. El tipo de paquete que se envia desde el receptor al emisor, es uno de control; a este tipo de paquete nosotros lo definimos como "FeedbackPkt(Paquete de Feedback)" con los campos que se ven en la imagen. La idea de los campos del mensaje Feedback es que de esta manera podemos mantener al emisor actualizado de problemas de control de flujo y congestion.||
+|
+
+
+
+
+### _Descripcion de la implementacion_
+- Para manejar la congestion; primero tenemos en cuenta el tamaño total de buffer, luego establecemos un umbral que sea el 97% del tamaño del buffer, de manera que cuando se excede este valor, se le avisa al emisor mediante un FeedbackPkt con la flag de OverUmbral en true. De esta manera el emisor regula la transferencia de datos mediante una variable llamada rateRegulator evitando asi que el buffer se llene. En el caso que se llene, se le avisa al emisor y este tiene un timeout para dejar que el buffer del receptor se descongestione. Los FeedbackPkt se crean y se encolan en el receptor, y se crean y se setean sus valores cada vez que encolo un paquete en el buffer del Sink. En las siguientes fotos podemos observar la implementacion de lo mencionado. 
+- Otro factor a tener en cuenta sobre nuestro algoritmo, es que cada vez que el emisor envia un paquete, se guarda el ID del paquete en un buffer de IDs; luego el receptor setea el campo de FeedbackPkt idAfk con el ID del paquete que recibio, de esta manera, por la forma en la que tenemos implementado el algoritmo, donde por cada paquete enviado al receptor, hay un FeedBackPkt al emisor; el emisor siempre va a esperar recibir el ID que esta en la cabeza de los buffers de IDs. Entonces cuando recibimos un ID distinto al esperado podemos deducir que el paquete se perdio en la red y hay que gestionar la congestion en la red. Cuando sucede esto regulamos la transferencia de datos del emisor mediante rateRegulator para que le permita a la red descongestionarse, luego,  para que puedan coordinarse de nuevo los IDs, itero en el buffer de IDs hasta encontrar el "obtenido" y dropeo el resto.
+
+- **Fallas en el algoritmo :**
+
+   - La gran falla del algoritmo es que si bien reduce la perdida de paquetes, los paquetes perdidos nunca se pueden recuperar ya que no implementamos retransmision de paquetes, y nuestro algoritmo siempre pierde paquetes. Esto se debe sobre todo a porque cuando hay congestion en la red, nuestro algoritmo se entera una vez que difieren los IDs, al no tener una forma de retransmitir nunca se pueden recuperar esos paquetes perdidos en la red.
+
+
+
+
+
+| _Imagenes de  la implementacion_  | |
+| ------------ | ------------- | 
+|_Implementacion en el Receptor_|![Implementacion](/Graficos/parte2/implementacionRx.png)|
+|Implementacion en el Transmisor| ![!Implementacion](/Graficos/parte2/implementacionTx.png)||
+
+
+
+
+
 
 ### Caso 1 p2: 
 ```
