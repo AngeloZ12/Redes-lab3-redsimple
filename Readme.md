@@ -43,6 +43,7 @@ Realizaremos este analisis utilizando diversas graficas con los resultados de es
 
 
 ### Caso 1: 
+```
 NodeTx 2 veces más rápido que NodeRx
 
 ○ NodeTx a Queue: datarate = 1 Mbps y delay = 100 us
@@ -50,6 +51,7 @@ NodeTx 2 veces más rápido que NodeRx
 ○ Queue a NodeRx: datarate = 1 Mbps y delay = 100 us
 
 ○ Queue a Sink: datarate = 0.5 Mbps
+```
 
 #### GenerationInterval = exponential(0.1)
 ![TxBufferSize](/Graficos/Case1/GenerationInterval0.1/NodeTxQueueBufferSize.svg)
@@ -86,13 +88,14 @@ Como en este caso el generation interval es mayor que lo que demora la cola, el 
 En este caso la demora se mantiene la mayor parte del tiempo en 0.4 aproximadamente. Notar que la máxima demora se corresponde al momento en el que el búfer del emisor estuvo con tamaño 2.
 
 ### Caso 2: 
+```
 Network lenta
 ○ NodeTx a Queue: datarate = 1 Mbps y delay = 100 us
 
 ○ Queue a NodeRx: datarate = 0.5 Mbps y delay = 100 us
 
 ○ Queue a Sink: datarate = 1 Mbps
-
+```
 #### GenerationInterval = exponential(0.1)
 ![TxBufferSize](/Graficos/Case2/GenerationInterval0.1/NodeTxQueueBufferSize.svg)
 Se observa un comportamiento similar al caso 1 en el buffer emisor debido a que no se modifica ningun parametro del nodo emisor.
@@ -144,40 +147,47 @@ Cuando tenemos el problema del caso 2, estamos hablando de un problema de contro
 ### Introduccion 
 En la parte dos de este laboratorio, la tarea fue implementar un algoritmo de control de flujo y congestion para evitar la perdida de datos por la saturacion de los buffers. En esta parte del laboratorio, nos quedamos con el caso en el que GenerationInterval=exponential(0.1) ya que cuando este valor es 1, los problemas de control de flujo y congestion no son significantes.
 
+### Nuestro Algoritmo
+
 ### Caso 1 p2: 
+```
 NodeTx 2 veces más rápido que NodeRx
+```
 
-![bufferQueue](/Graficos/parte2/bufferqueueCaso1.svg)
+| **Analisis General** | |
+| ------------ | ------------- |
+|![bufferQueue](/Graficos/parte2/bufferqueueCaso1.svg)|Al igual que en la primera parte del laboratorio, el tamaño del bufer de la red se mantiene constante debido a que entran y salen paquetes a la misma velocidad (1Mbps), como el buffer nunca se llena no hay droppeo de paquetes en esta sección.|
+|![bufferSizeinNetworkRx](/Graficos/parte2/ChartBufferRx(caso1).svg)|A los 40 segundos, aproximadamente, llega al maximo posible, nunca llenando el buffer, oscilando alrededor del 90% de la capacidad total, esto es por el uso del umbral en el algoritmo implementado.|
+|![BufferTx](Graficos/parte2/BufferTxCaso1(bien).svg)|n el buffer del emisor podemos observar que aproximadamente al segundo 42 comienza a incrementar la cantidad de packetes en cola, esto va en consonancia con el buffer de recepetor que en ese tiempo es cuando le notifica al emisor que esta llegando al límite por lo que el emisor comienza a disminuir la velocidad de envio de paquetes, causa del aumento de su buffer.|
 
-Al igual que en la primera parte del laboratorio, el tamaño del bufer de la red se mantiene constante debido a que entran y salen paquetes a la misma velocidad (1Mbps), como el buffer nunca se llena no hay droppeo de paquetes en esta sección.
+| **Nuestro algorimo con la congestion en el receptor** | |
+| ------------ | ------------- |
+||
 
-![bufferSizeinNetworkRx](/Graficos/parte2/ChartBufferRx(caso1).svg)
-A los 40 segundos, aproximadamente, llega al maximo posible, nunca llenando el buffer, oscilando alrededor del 90% de la capacidad total, esto es por el uso del umbral en el algoritmo implementado.
+| **Conclusion Caso1** | |
+| ------------ | ------------- |
+|En este *caso 1*, donde la queue del receptor es mas lenta pudimos implementar un control de flujo y de congestion mediante a un unico cambio en la red, nunca dejando que esta cola se llene... Para asi nunca perder paquete |
 
-![BufferTx](Graficos/parte2/BufferTxCaso1(bien).svg)
-En el buffer del emisor podemos observar que aproximadamente al segundo 42 comienza a incrementar la cantidad de packetes en cola, esto va en consonancia con el buffer de recepetor que en ese tiempo es cuando le notifica al emisor que esta llegando al límite por lo que el emisor comienza a disminuir la velocidad de envio de paquetes, causa del aumento de su buffer.
+
 
 ### Caso 2 p2: 
 
-![queuebuffersize](Graficos/parte2/queueBuffersizecaso2.svg)
+| **Nuestro algorimo con la congestion en la red** | |
+| ------------ | ------------- |
+|Pudimos implementar un control de congestion dentro de la queue de la red, sin acceder a la misma... Esta implementacion consiste en devolver el Ack(id) del paquete que esperamos para asi saber cuando se empezaron a perder paquetes en la red; y en ese momento disminuir drasticamente el envio de paquetes (seg 85). Luego de que se descongestiona la cola de la red, se vuelve a enviar paquetes a toda velocidad hasta que se vuelven a perder (para asi no perder mucha eficiencia).|
 
-Podemos observar en este grafico que en la cola de la red, una vez que el receptor recibe que se perdieron paquetes en la red, se deja de enviar datos a toda velocidad para no perder tantos paquetes... Una vez que se libera la cola se empeiezan a enviar nuevamente paquetes mas rapido hasta que se vuelve a saturar nuevamente.
+
+| **Analisis General** | |
+| ------------ | ------------- |
+|![queuebuffersize](Graficos/parte2/queueBuffersizecaso2.svg)| Podemos observar en este grafico que en la cola de la red, una vez que el receptor recibe que se perdieron paquetes en la red, se deja de enviar datos a toda velocidad para no perder tantos paquetes... Una vez que se libera la cola se empeiezan a enviar nuevamente paquetes mas rapido hasta que se vuelve a saturar nuevamente.|
+|![bufferRx](Graficos/parte2/bufferSizenodeRxcaso2.svg)| Al igual que en la parte 1, en este caso como el cuello de botella se encuentra en la red, el receptor no sufre saturacion. como se puede ver en el grafico que se mantie|
+|![bufferTx](Graficos/parte2/bufferSizenodeTXcaso2.svg)|Por otro lado, el buffer del emisor, podemos encontrar un pico gigantesco en el seg 85 de la ejecucion (momento en el que se satura el buffer de la red). Pues, se disminuye el envio de paquetes a la red y se empiezan a acumular en este buffer|
+
+| **Conclusion Caso2** | |
+| ------------ | ------------- |
+|Pudimos implementar un control de congestion en el cual se perdian menos paquetes, pero si se perdia muchisima eficiencia. Por cuestiones practicas, decicimos dejar la implementacion en que se pierden mas paquetes pero se gana mas eficiencia, ya que la diferencia era infima.|
 
 
-![bufferRx](Graficos/parte2/bufferSizenodeRxcaso2.svg)
-
-Al igual que en la parte 1, en este caso como el cuello de botella se encuentra en la red, el receptor no sufre saturacion. como se puede ver en el grafico que se mantie
-
-![bufferTx](Graficos/parte2/bufferSizenodeTXcaso2.svg)
-
-Por otro lado, el buffer del emisor, podemos encontrar un pico gigantesco en el seg 85 de la ejecucion (momento en el que se satura el buffer de la red). Pues, se disminuye el envio de paquetes a la red y se empiezan a acumular en este buffer
-
-### Conclusion Parte 2:
-
-En el *caso 1* de esta parte, donde la queue del receptor es mas lenta pudimos implementar un control de flujo y de congestion donde nunca dejamos que esta cola se llene... Para asi nunca perder paquetes y al mismo tiempo maximizar el envio (imagen del bufferRx)
-
-En el *caso 2*, pudimos implementar un control de congestion dentro de la queue de la red, sin acceder a la misma... Esta implementacion consiste en devolver el Ack(id) del paquete que esperamos para asi saber cuando se empezaron a perder paquetes en la red; y en ese momento disminuir drasticamente el envio de paquetes (seg 85). Luego de que se descongestiona la cola de la red, se vuelve a enviar paquetes a toda velocidad hasta que se vuelven a perder (para asi no perder mucha eficiencia).
-Pudimos implementar un control de congestion en el cual se perdian menos paquetes, pero si se perdia muchisima eficiencia. Por cuestiones practicas, decicimos dejar la implementacion en que se pierden mas paquetes pero se gana mas eficiencia, ya que la diferencia era infima.
 
 ## Conclusion Laboratorio:
 En este laboratorio analizamos los diferentes estados de una network, con problemas de control de flujo y de congestion (caso 1 y caso 2 respectivamente). Luego implementamos un protocolo de control, uno de los tantos vistos en la parte teorica de esta materia, para los diferentes problemas que presentaban los casos evitando la perdida de datos y brindando confiabilidad.
