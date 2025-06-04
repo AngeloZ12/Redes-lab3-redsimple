@@ -161,7 +161,12 @@ En la parte dos de este laboratorio, la tarea fue implementar un algoritmo de co
 
 - **Fallas en el algoritmo :**
 
-   - La gran falla del algoritmo es que si bien reduce la perdida de paquetes, los paquetes perdidos nunca se pueden recuperar ya que no implementamos retransmision de paquetes, y nuestro algoritmo siempre pierde paquetes. Esto se debe sobre todo a porque cuando hay congestion en la red, nuestro algoritmo se entera una vez que difieren los IDs, al no tener una forma de retransmitir nunca se pueden recuperar esos paquetes perdidos en la red.
+   - La gran falla del algoritmo es que si bien reduce la perdida de paquetes, los paquetes perdidos nunca se pueden recuperar ya que no implementamos retransmision de paquetes, y nuestro algoritmo siempre pierde paquetes. Esto se debe sobre todo a porque cuando hay congestion en la red, nuestro algoritmo se entera una vez que difieren los IDs, al no tener una forma de retransmitir nunca se pueden recuperar esos paquetes perdidos en la red. 
+
+
+- **Fortalezas del algoritmo:**
+   - La mayor fortaleza del algortimo, es la auto-regulacion de la transferencia de datos segun el estado de la red. Es muy valioso que se ajuste, aumentando el tiempo de transferencia cuando la red esta congestionada y una vez que reconoce que se a descongestionado reduciendolo otra vez. Esto lo logra hacer mediante la variable reguladora **_rateRegulator_** que es incrementada en caso de que el buffer este lleno o se supere el umbral y decrementada cuando se detecta que estamos debajo del umbral para incrementar de estar manera la transferencia de datos; **_rateRegulator_** logra regular la transferencia de datos ya que al planificar el envio del paquete, multiplicamos esta variable por _serviceTime_ y luego sumamos ese valor al serviceTime original, por lo tanto, mientras mas grande sea el **_rateRegulator_**, mayor sera el tiempo en el que un paquete sea planificado y enviado por la red.
+  
 
 
 
