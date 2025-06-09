@@ -10,6 +10,7 @@
    - [Caso 1](#caso-1-p2)
    - [Caso 2](#caso-2-p2)
    - [Conclusion parte 2](#conclusion-parte-2)
+- [Carga Ofrecida vs Carga Útil](#carga-ofrecida-vs-carga-util)
 - [Conclusion Final](#conclusion-final)
 
 
@@ -220,7 +221,15 @@ NodeTx 2 veces más rápido que NodeRx
 | ------------ | ------------- |
 |Pudimos implementar un control de congestion en el cual se perdian menos paquetes, pero si se perdia muchisima eficiencia. Por cuestiones practicas, decicimos dejar la implementacion en que se pierden mas paquetes pero se gana mas eficiencia, ya que la diferencia era infima.|
 
+## Carga Ofrecida vs Carga Útil:
 
+| **Carga Ofrecida vs Carga Útil Caso 1** | **Carga Ofrecida vs Carga Útil Caso 2** |
+| ------------ | ------------- |
+| ![COvdCUCase1](/Graficos/CargaOfrecidaVsCargaUtilCaso1.png) | ![COvdCUCase2](/Graficos/CargaOfrecidaVsCargaUtilCaso2.png)|
+
+Mediante esta métrica podemos observar la eficiencia del sistema frente a carga creciente.
+Ambos gráficos muestran una comparativa entre el sistema base y el sistema final (con el algoritmo implementado) el de la izquierda corresponde al caso 1 (NodeTx 2 veces más rápido que NodeRx) y el de la derecha corresponde al caso 2 (Network Lenta). El eje X muestra la cantidad de paquetes ENVIADOS por segundo mientras que el eje Y representa la cantidad de paquetes RECIBIDOS por segundo.
+Si bien los gráficos muestran un rendimiento similar entre ambos códigos, el análisis de los paquetes que se descartan (que no se muestra en este apartado), revela que el código final maneja la misma carga útil con menor pérdida. Esto indica una mayor eficiencia en la gestión de la carga, especialmente bajo condiciones de alta demanda. Por lo tanto, aunque visualmente ambas curvas lucen similares, el código final ofrece una mejor calidad de servicio al reducir la pérdida de paquetes.
 
 ## Conclusion Laboratorio:
 En este laboratorio analizamos los diferentes estados de una network, con problemas de control de flujo y de congestion (caso 1 y caso 2 respectivamente). Luego implementamos un protocolo de control, uno de los tantos vistos en la parte teorica de esta materia, para los diferentes problemas que presentaban los casos evitando la perdida de datos y brindando confiabilidad.
